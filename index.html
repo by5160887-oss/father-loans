@@ -13,8 +13,8 @@ function render(){let a=net('ILS'),b=net('USD');bal.textContent=fmt(a,'ILS')+(b?
 list.innerHTML=rows.length?rows.slice().reverse().map(r=>`<div class="row"><div><b>${labels[r.type]}</b><div class="small">${r.date||''} ${r.note||''}</div></div><div class="amt">${fmt(r.amount,r.currency||'ILS')}</div><button class="del" onclick="del(${r.id})">מחק</button></div>`).join(''):'<p class="small">אין רישומים עדיין</p>';
 localStorage.setItem(K,JSON.stringify(rows))}
 function add(){let a=parseFloat(amount.value);if(!a||a<=0)return alert('הכנס סכום');rows.push({id:Date.now(),type:type.value,amount:a,currency:currency.value,date:date.value,note:note.value});amount.value='';note.value='';render()}
-function del(id){if(confirm('למחוק?')){rows=rows.filter(r=>r.id!==id);render()}}
-function settle(){let a=net('ILS'),b=net('USD');if(!a&&!b)return alert('כבר מאוזן');if(!confirm('לסגור חשבון מלא?'))return;let d=new Date().toISOString().slice(0,10);if(a)rows.push({id:Date.now(),type:a>0?'me_repay':'dad_repay',amount:Math.abs(a),currency:'ILS',date:d,note:'סגירת חשבון'});if(b)rows.push({id:Date.now()+1,type:b>0?'me_repay':'dad_repay',amount:Math.abs(b),currency:'USD',date:d,note:'סגירת חשבון'});render()}
+function del(id){let r=rows.find(x=>x.id===id);if(!r)return;if(prompt('למחיקה הקלד: מחק\n'+labels[r.type]+' '+fmt(r.amount,r.currency||'ILS'))!=='מחק')return alert('לא נמחק');rows=rows.filter(x=>x.id!==id);render()}
+function settle(){let a=net('ILS'),b=net('USD');if(!a&&!b)return alert('כבר מאוזן');if(prompt('לסגירת חשבון הקלד: סגור')!=='סגור')return alert('לא נסגר');let d=new Date().toISOString().slice(0,10);if(a)rows.push({id:Date.now(),type:a>0?'me_repay':'dad_repay',amount:Math.abs(a),currency:'ILS',date:d,note:'סגירת חשבון'});if(b)rows.push({id:Date.now()+1,type:b>0?'me_repay':'dad_repay',amount:Math.abs(b),currency:'USD',date:d,note:'סגירת חשבון'});render()}
 date.value=new Date().toISOString().slice(0,10);render();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
